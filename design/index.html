@@ -3,199 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/stylesheets/style.css">
-    <link rel="stylesheet" href="/stylesheets/navbar.css">
-    <title>sewlie: portfolio</title>
-    <style>
-        .grid-item {
-            position: relative;
-            width: 100%;
-            padding-top: 100%;
-            background-color: #ccc;
-            text-align: center;
-            cursor: pointer;
-        }
-        .grid-item img,
-        .grid-item video {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.2s ease-in-out;
-        }
-        .grid-item .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            opacity: 0;
-            transition: opacity 0.2s ease-in-out;
-        }
-        .grid-item .year-label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: rgba(255, 255, 255, 0.952);
-            font-size: 3em;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.2s ease-in-out;
-        }
-        .year-label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: rgba(255, 255, 255, 0.952);
-            font-size: 3em;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.2s ease-in-out;
-        }
-        .grid-item .tag-label {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background-color: #000000aa;
-            color: white;
-            padding: 5px 10px;
-            font-size: 2em;
-            font-weight: bold;
-            border-radius: 3px;
-        }
-        .grid-item:hover .overlay,
-        .grid-item:hover .year-label {
-            opacity: 1;
-        }
-        .preview-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgb(255, 255, 255);
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-        }
-        .preview-overlay img,
-        .preview-overlay video {
-            max-width: 80%;
-            max-height: 70%;
-            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.18);
-        }
-
-
-    </style>
+    <link rel="stylesheet" href="/stylesheets/design.css">
+    <title>sewlie: design</title>
 </head>
 <body>
     <nav class="menu">
         <div class="menu-left">
-            <a href="/" style="cursor: pointer;">sewlie</a>
+            <a href="/design">sewlie</a>
         </div>
-        <!--<div class="filter-menu">
-            <button style="color: white; background-color: rgb(0, 98, 255);" onclick="window.location.href='/'">ALL</button>
-            <button onclick="window.location.href='/digital'">DIGITAL</button>
-            <button onclick="window.location.href='/physical'">PHYSICAL</button>
-            <button onclick="window.location.href='/blockchain'">BLOCKCHAIN</button>
-        </div>-->
-        <div class="menu-center">
+        <div class="filter-menu" id="filter-menu">
+            <button class="active" data-filter="all">all</button>
+            <button data-filter="Digital">digital</button>
+            <button data-filter="Physical">physical</button>
+            <button data-filter="Blockchain">blockchain</button>
+        </div>
+        <div class="menu-right">
             <a href="#" onclick="event.preventDefault(); showContactPreview()">contact</a>
         </div>
     </nav>
 
-    <div class="grid-container" id="grid-container">
-        <!--<div class="grid-item" data-tag="Digital" data-year="2025" data-info="Nico Nugs" onclick="window.open('https://www.sewlie.com/nugs', '_blank')">
-            <img src="./nugs/3d scan jpg/frame-24.jpg">
-            <div class="overlay"></div>
-            <div class="year-label">2025</div>
-        </div>-->
-        <div class="grid-item" data-tag="Digital" data-year="2020" data-info="<p>Art-A-Thon (2020)</p><p>Material: Digital poster made using Illustrator/Photoshop</p><p>Created for a department held contest that was unfortunately cancelled due to the COVID-19 epidemic, is that irony?</p>" onclick="showPreview(0)">
-            <img src="/assets/Artboard 1.png">
-            <div class="overlay"></div>
-            <div class="year-label">2020</div>
-        </div>
-        <div class="grid-item" data-tag="Digital" data-year="2020" data-info="<p>Sandeman Wines (2020)</p><p>Material: Scanned hand-cut paper</p>" onclick="showPreview(1)">
-            <img src="/assets/sandeman.jpg">
+    <header class="intro">
+        <h1>design work</h1>
+        <p class="intro-sub">posters, print, embroidery &amp; digital collectibles, <span id="year-range">2015&ndash;2024</span></p>
+        <p class="intro-count"><span id="visible-count">12</span> projects</p>
+    </header>
+
+    <main class="grid-container" id="grid-container">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Digital" data-year="2020" data-title="Art-A-Thon" data-gallery="single" data-src="/assets/Artboard 1.png" data-info="<p>Art-A-Thon (2020)</p><p>Material: Digital poster made using Illustrator/Photoshop</p><p>Created for a department held contest that was unfortunately cancelled due to the COVID-19 epidemic, is that irony?</p>">
+            <img src="/assets/Artboard 1.png" alt="Art-A-Thon poster" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2020</div>
         </div>
-        <div class="grid-item" data-tag="Digital" data-year="2018" data-info="<p>MOMA Rosenquist (2018)</p><p>Material: Digital poster made using Illustrator/Photoshop</p>" onclick="showPreview(2)">
-            <img src="/assets/Artboard 5.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Digital" data-year="2020" data-title="Sandeman Wines" data-gallery="single" data-src="/assets/sandeman.jpg" data-info="<p>Sandeman Wines (2020)</p><p>Material: Scanned hand-cut paper</p>">
+            <img src="/assets/sandeman.jpg" alt="Sandeman Wines hand-cut paper" loading="lazy" decoding="async">
+            <div class="overlay"></div>
+            <div class="year-label">2020</div>
+        </div>
+        <div class="grid-item" role="button" tabindex="0" data-tag="Digital" data-year="2018" data-title="MOMA Rosenquist" data-gallery="single" data-src="/assets/Artboard 5.png" data-info="<p>MOMA Rosenquist (2018)</p><p>Material: Digital poster made using Illustrator/Photoshop</p>">
+            <img src="/assets/Artboard 5.png" alt="MOMA Rosenquist poster" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2018</div>
         </div>
-
-        <div class="grid-item" data-tag="Digital" data-year="2021" data-info="<p>The Viceroy (2021)</p><p>Material: Digital poster made using Illustrator/Photoshop and original photography</p>" onclick="showPreview(4)">
-            <img src="/assets/Artboard 7.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Digital" data-year="2021" data-title="The Viceroy" data-gallery="single" data-src="/assets/Artboard 7.png" data-info="<p>The Viceroy (2021)</p><p>Material: Digital poster made using Illustrator/Photoshop and original photography</p>">
+            <img src="/assets/Artboard 7.png" alt="The Viceroy poster" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2021</div>
         </div>
-        <div class="grid-item" data-tag="Physical" data-year="2020" data-info="<p>Getting Through Covid (2020)</p><p>Material: Digital rendering made using Illustrator/Photoshop</p>" onclick="showcovidPreview(0)">
-            <img src="/assets/Book 2_thumb.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2020" data-title="Getting Through Covid" data-gallery="covid" data-start="0" data-info="<p>Getting Through Covid (2020)</p><p>Material: Digital rendering made using Illustrator/Photoshop</p>">
+            <img src="/assets/Book 2_thumb.png" alt="Getting Through Covid book" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2020</div>
         </div>
-        <div class="grid-item" data-tag="Physical" data-year="2022" data-info="<p>Friendly Hallucinations (2022)</p><p>Material: Charcoal on paper</p>" onclick="showPreview(6)">
-            <img src="/assets/Ill1.jpg">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2022" data-title="Friendly Hallucinations" data-gallery="single" data-src="/assets/Ill1.jpg" data-info="<p>Friendly Hallucinations (2022)</p><p>Material: Charcoal on paper</p>">
+            <img src="/assets/Ill1.jpg" alt="Friendly Hallucinations charcoal drawing" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2022</div>
         </div>
-        <div class="grid-item" data-tag="Digital" data-year="2021" data-info="<p>Capital Records (2021)</p><p>Material: Digital rendering made using Illustrator/Photoshop</p>" onclick="showPreview(7)">
-            <img src="/assets/Ill2 2.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Digital" data-year="2021" data-title="Capital Records" data-gallery="single" data-src="/assets/Ill2 2.png" data-info="<p>Capital Records (2021)</p><p>Material: Digital rendering made using Illustrator/Photoshop</p>">
+            <img src="/assets/Ill2 2.png" alt="Capital Records illustration" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2021</div>
         </div>
-        <div class="grid-item" data-tag="Physical" data-year="2015" data-info="<p>The I Love You Cap (2015)</p><p>Material: Cotton embroidered cap</p><p>Created in 2015, a time when things were simpler. But not as simple as it was when we were kids, and you saw that girl that just rocked your world. The whispers and the looks, you know it was mutual but you we're scared to take that first step. Happiness being just a step away and all that's missing is your words and of course, you.</p>" onclick="showilumPreview(0)">
-            <img src="/assets/ILU.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2015" data-title="The I Love You Cap" data-gallery="single" data-src="/assets/ILU2.jpg" data-info="<p>The I Love You Cap (2015)</p><p>Material: Cotton embroidered cap</p><p>Created in 2015, a time when things were simpler. But not as simple as it was when we were kids, and you saw that girl that just rocked your world. The whispers and the looks, you know it was mutual but you we're scared to take that first step. Happiness being just a step away and all that's missing is your words and of course, you.</p>">
+            <img src="/assets/ILU.png" alt="The I Love You embroidered cap" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2015</div>
         </div>
-        <div class="grid-item" data-tag="Physical" data-year="2015" data-info="<p>The No Means No Cap (2015)</p><p>Material: Cotton embroidered cap</p><p>Consent is sexy.</p>" onclick="showilumPreview(1)">
-            <img src="/assets/NMN.jpg">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2015" data-title="The No Means No Cap" data-gallery="single" data-src="/assets/NMN (1).jpg" data-info="<p>The No Means No Cap (2015)</p><p>Material: Cotton embroidered cap</p><p>Consent is sexy.</p>">
+            <img src="/assets/NMN.jpg" alt="The No Means No embroidered cap" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2015</div>
         </div>
-
-        <!--<div class="grid-item" data-tag="Blockchain" data-year="2023" data-info="Info about LYS" onclick="window.open('https://www.twitch.tv/videos/1826225238?collection=J3bQ83RkSBeSIA', '_blank')">
-            <img src="/assets/LYS.png">
-            <div class="overlay"></div>
-            <div class="year-label">2023</div>
-        </div>-->
-        <div class="grid-item" data-tag="Physical" data-year="2023" data-info="<p>City Mag (2023)</p><p>Material: Digital magazine made using Indesign/Illustrator/Photoshop</p>" onclick="showCityMagPreview(0)">
-            <img src="/assets/CityMag FINAL1.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2023" data-title="City Mag" data-gallery="citymag" data-start="0" data-info="<p>City Mag (2023)</p><p>Material: Digital magazine made using Indesign/Illustrator/Photoshop</p>">
+            <img src="/assets/CityMag FINAL1.png" alt="City Mag cover" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2023</div>
         </div>
-        <div class="grid-item" data-tag="Physical" data-year="2024" data-info="<p>WWD: Cecred (2024)</p><p>Material: Digital poster made using Illustrator/Photoshop</p>" onclick="showPreview(14)">
-            <img src="/assets/wwd cecred.png">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Physical" data-year="2024" data-title="WWD: Cecred" data-gallery="single" data-src="/assets/wwd cecred.png" data-info="<p>WWD: Cecred (2024)</p><p>Material: Digital poster made using Illustrator/Photoshop</p>">
+            <img src="/assets/wwd cecred.png" alt="WWD Cecred poster" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2024</div>
         </div>
-        <div class="grid-item" data-tag="Blockchain" data-year="2021" data-info="<p>The GODS NFTs (2021)</p><p>Material: Digital non-fungible collectibles created using Photoshop</p><p>Created in 2021, this represents a collection of digital collectibles that acted as event passes for six months of in-game tournaments and digital rewards for the blockchain based game: Gods Unchained.</p>" onclick="showPreview(16)">
-            <img src="/assets/gods.gif">
+        <div class="grid-item" role="button" tabindex="0" data-tag="Blockchain" data-year="2021" data-title="The GODS NFTs" data-gallery="single" data-src="/assets/gods.gif" data-info="<p>The GODS NFTs (2021)</p><p>Material: Digital non-fungible collectibles created using Photoshop</p><p>Created in 2021, this represents a collection of digital collectibles that acted as event passes for six months of in-game tournaments and digital rewards for the blockchain based game: Gods Unchained.</p>">
+            <img src="/assets/gods.gif" alt="The GODS NFT collectible" loading="lazy" decoding="async">
             <div class="overlay"></div>
             <div class="year-label">2021</div>
         </div>
+    </main>
 
-    </div>
+    <footer class="site-footer">
+        <span>&copy; <span id="footer-year">2026</span> sewlie</span>
+        <a href="#" onclick="event.preventDefault(); showContactPreview()">sewlie.art@gmail.com</a>
+        <a href="#top" onclick="event.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'})">back to top &uarr;</a>
+    </footer>
 
     <div class="preview-overlay" id="preview-overlay" onclick="hidePreview(event)">
-        <img id="preview-image" src="">
-        <video id="preview-video" controls></video>
+        <div class="preview-stage">
+            <img id="preview-image" src="" alt="">
+            <video id="preview-video" controls></video>
+            <div class="preview-caption">
+                <span id="preview-title"></span>
+                <span id="preview-counter"></span>
+            </div>
+        </div>
 
         <div class="preview-controls" id="preview-controls">
-            <button onclick="prevImage()">&#10094;</button>
-
-            <button onclick="nextImage()">&#10095;</button>
+            <button onclick="prevImage(event)" aria-label="Previous">&#10094;</button>
+            <button onclick="nextImage(event)" aria-label="Next">&#10095;</button>
         </div>
         <div class="info-icon" onclick="showCurrentInfo(event)">INFO</div>
+        <div class="close-icon" onclick="closePreview()" aria-label="Close">&times;</div>
     </div>
 
     <div class="preview-overlay" id="contact-preview" onclick="hideContactPreview(event)">
@@ -212,173 +129,131 @@
         let currentIndex = 0;
         let currentGallery = [];
         let currentInfoText = '';
+        let currentTitle = '';
+        let originalItems = [];
 
-        const items = [
-            '/assets/Artboard 1.png',
-            '/assets/sandeman.jpg',
-            '/assets/Artboard 5.png',
-            '/assets/Artboard 6.jpg',
-            '/assets/Artboard 7.png',
-            '/assets/Book 2_thumb.png',
-            '/assets/Ill1.jpg',
-            '/assets/Ill2 2.png',
-            '/assets/ILU.png',
-            '/assets/NMN.jpg',
-            '/assets/YOTG.png',
-            '/assets/P2E-1.png',
-            '/assets/LYS.png',
-            '/assets/CityMag FINAL1.png',
-            '/assets/wwd cecred.png',
-            '/assets/dropsbot.png',
-            '/assets/gods.gif',
-            '/assets/brave x hive_final.mp4',
-            '/assets/syph.png'
-        ];
+        const galleries = {
+            citymag: [
+                '/assets/CityMag FINAL1.png',
+                '/assets/CityMag FINAL4.png',
+                '/assets/CityMag FINAL5.png',
+                '/assets/CityMag FINAL6.png',
+                '/assets/CityMag FINAL7.png',
+                '/assets/CityMag FINAL8.png',
+                '/assets/CityMag FINAL9.png',
+                '/assets/CityMag FINAL10.png',
+                '/assets/CityMag FINAL11.png',
+                '/assets/CityMag FINAL12.png',
+                '/assets/CityMag FINAL13.png',
+                '/assets/CityMag FINAL14.png',
+                '/assets/CityMag FINAL15.png',
+                '/assets/CityMag FINAL16.png',
+                '/assets/CityMag FINAL17.png',
+                '/assets/CityMag FINAL18.png',
+                '/assets/CityMag FINAL19.png'
+            ],
+            covid: [
+                '/assets/covid_bookcover.png',
+                '/assets/covid_book1.png',
+                '/assets/covid_book2.png',
+                '/assets/covid_book3.png',
+                '/assets/covid_book4.png',
+                '/assets/covid_book5.png',
+                '/assets/covid_book6.png'
+            ]
+        };
 
-        const cityMagImages = [
-            '/assets/CityMag FINAL1.png',
-            '/assets/CityMag FINAL4.png',
-            '/assets/CityMag FINAL5.png',
-            '/assets/CityMag FINAL6.png',
-            '/assets/CityMag FINAL7.png',
-            '/assets/CityMag FINAL8.png',
-            '/assets/CityMag FINAL9.png',
-            '/assets/CityMag FINAL10.png',
-            '/assets/CityMag FINAL11.png',
-            '/assets/CityMag FINAL12.png',
-            '/assets/CityMag FINAL13.png',
-            '/assets/CityMag FINAL14.png',
-            '/assets/CityMag FINAL15.png',
-            '/assets/CityMag FINAL16.png',
-            '/assets/CityMag FINAL17.png',
-            '/assets/CityMag FINAL18.png',
-            '/assets/CityMag FINAL19.png'
-        ];
+        /* ---------- Preview ---------- */
+        function openItem(item) {
+            const type = item.dataset.gallery;
+            if (type === 'single') {
+                currentGallery = [item.dataset.src];
+                currentIndex = 0;
+            } else {
+                currentGallery = galleries[type];
+                currentIndex = parseInt(item.dataset.start || '0', 10);
+            }
+            currentInfoText = item.dataset.info;
+            currentTitle = item.dataset.title || '';
 
-        const ilumImages = [
-            '/assets/ILU2.jpg',
-            '/assets/NMN (1).jpg'
-        ];
-
-        const covidImages = [
-            '/assets/covid_bookcover.png',
-            '/assets/covid_book1.png',
-            '/assets/covid_book2.png',
-            '/assets/covid_book3.png',
-            '/assets/covid_book4.png',
-            '/assets/covid_book5.png',
-            '/assets/covid_book6.png',
-        ];
-
-        function showPreview(index) {
-            currentGallery = [items[index]];
-            currentIndex = 0;
+            const overlay = document.getElementById('preview-overlay');
+            const controls = document.getElementById('preview-controls');
+            overlay.style.display = 'flex';
+            controls.style.display = currentGallery.length > 1 ? 'flex' : 'none';
+            document.body.classList.add('no-scroll');
             updatePreview();
-            const previewOverlay = document.getElementById('preview-overlay');
-            const previewControls = document.getElementById('preview-controls');
-            previewOverlay.style.display = 'flex';
-            previewControls.style.display = 'none';
-
-            const gridItem = document.querySelector(`.grid-item[onclick="showPreview(${index})"]`);
-            currentInfoText = gridItem.getAttribute('data-info');
         }
 
-        function showCityMagPreview(index) {
-            currentGallery = cityMagImages;
-            currentIndex = index;
-            updatePreview();
-            const previewOverlay = document.getElementById('preview-overlay');
-            const previewControls = document.getElementById('preview-controls');
-            previewOverlay.style.display = 'flex';
-            previewControls.style.display = 'flex';
-
-            const gridItem = document.querySelector(`.grid-item[onclick="showCityMagPreview(${index})"]`);
-            currentInfoText = gridItem.getAttribute('data-info');
-        }
-
-        function showilumPreview(index) {
-            currentGallery = ilumImages;
-            currentIndex = index;
-            updatePreview();
-            const previewOverlay = document.getElementById('preview-overlay');
-            const previewControls = document.getElementById('preview-controls');
-            previewOverlay.style.display = 'flex';
-            previewControls.style.display = 'flex';
-
-            const gridItem = document.querySelector(`.grid-item[onclick="showilumPreview(${index})"]`);
-            currentInfoText = gridItem.getAttribute('data-info');
-        }
-
-        function showcovidPreview(index) {
-            currentGallery = covidImages;
-            currentIndex = index;
-            updatePreview();
-            const previewOverlay = document.getElementById('preview-overlay');
-            const previewControls = document.getElementById('preview-controls');
-            previewOverlay.style.display = 'flex';
-            previewControls.style.display = 'flex';
-
-            const gridItem = document.querySelector(`.grid-item[onclick="showcovidPreview(${index})"]`);
-            currentInfoText = gridItem.getAttribute('data-info');
+        function closePreview() {
+            document.getElementById('preview-overlay').style.display = 'none';
+            const video = document.getElementById('preview-video');
+            video.pause();
+            document.body.classList.remove('no-scroll');
         }
 
         function hidePreview(event) {
-            const previewOverlay = document.getElementById('preview-overlay');
-            const previewImage = document.getElementById('preview-image');
-            const previewVideo = document.getElementById('preview-video');
-
-            if (event.target === previewOverlay) {
-                previewOverlay.style.display = 'none';
-                previewVideo.pause();
+            const t = event.target;
+            if (t.id === 'preview-overlay' || t.classList.contains('preview-stage')) {
+                closePreview();
             }
         }
 
         function updatePreview() {
-            const previewImage = document.getElementById('preview-image');
-            const previewVideo = document.getElementById('preview-video');
+            const img = document.getElementById('preview-image');
+            const video = document.getElementById('preview-video');
             const src = currentGallery[currentIndex];
 
             if (src.endsWith('.mp4')) {
-                previewImage.style.display = 'none';
-                previewVideo.style.display = 'block';
-                previewVideo.src = src;
-                previewVideo.load();
-                previewVideo.play();
+                img.style.display = 'none';
+                video.style.display = 'block';
+                video.src = src;
+                video.load();
+                video.play();
             } else {
-                previewVideo.style.display = 'none';
-                previewImage.style.display = 'block';
-                previewImage.src = src;
+                video.pause();
+                video.style.display = 'none';
+                img.style.display = 'block';
+                img.alt = currentTitle;
+                img.src = src;
+            }
+
+            document.getElementById('preview-title').textContent = currentTitle;
+            document.getElementById('preview-counter').textContent =
+                currentGallery.length > 1 ? (currentIndex + 1) + ' / ' + currentGallery.length : '';
+
+            // quietly preload the next image in a gallery
+            if (currentGallery.length > 1) {
+                const next = currentGallery[(currentIndex + 1) % currentGallery.length];
+                if (!next.endsWith('.mp4')) new Image().src = next;
             }
         }
 
-        function prevImage() {
+        function prevImage(event) {
+            if (event) event.stopPropagation();
             currentIndex = (currentIndex - 1 + currentGallery.length) % currentGallery.length;
             updatePreview();
         }
 
-        function nextImage() {
+        function nextImage(event) {
+            if (event) event.stopPropagation();
             currentIndex = (currentIndex + 1) % currentGallery.length;
             updatePreview();
         }
 
+        /* ---------- Contact + info ---------- */
         function showContactPreview() {
             const contactPreview = document.getElementById('contact-preview');
-            const contactPreviewContent = contactPreview.querySelector('.contact-preview');
+            const content = contactPreview.querySelector('.contact-preview');
             contactPreview.style.display = 'flex';
-            setTimeout(() => {
-                contactPreviewContent.style.opacity = 1;
-            }, 0);
+            setTimeout(() => { content.style.opacity = 1; }, 0);
         }
 
         function hideContactPreview(event) {
             const contactPreview = document.getElementById('contact-preview');
-            const contactPreviewContent = contactPreview.querySelector('.contact-preview');
-
+            const content = contactPreview.querySelector('.contact-preview');
             if (event.target === contactPreview) {
-                contactPreviewContent.style.opacity = 0;
-                setTimeout(() => {
-                    contactPreview.style.display = 'none';
-                }, 0);
+                content.style.opacity = 0;
+                contactPreview.style.display = 'none';
             }
         }
 
@@ -389,34 +264,16 @@
 
         function showInfo(event, infoText) {
             event.stopPropagation();
-            const infoOverlay = document.getElementById('info-overlay');
-            const infoTextElement = document.getElementById('info-text');
-            infoTextElement.innerHTML = infoText; // Use innerHTML to support HTML tags like <p>
-            infoOverlay.style.display = 'flex';
-        }   
+            document.getElementById('info-text').innerHTML = infoText;
+            document.getElementById('info-overlay').style.display = 'flex';
+        }
 
         function hideInfo(event) {
             const infoOverlay = document.getElementById('info-overlay');
-            if (event.target === infoOverlay) {
-                infoOverlay.style.display = 'none';
-            }
+            if (event.target === infoOverlay) infoOverlay.style.display = 'none';
         }
 
-        document.addEventListener("DOMContentLoaded", function() {
-            const gridContainer = document.getElementById("grid-container");
-            const gridItems = Array.from(gridContainer.children);
-            originalItems = gridItems.slice(); 
-            const shuffledItems = shuffle(gridItems.slice());
-
-            shuffledItems.forEach(item => gridContainer.appendChild(item));
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const filter = urlParams.get('filter');
-            if (filter) {
-                filterItems(filter);
-            }
-        });
-
+        /* ---------- Grid: shuffle, filter, reveal ---------- */
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -425,25 +282,84 @@
             return array;
         }
 
-        function filterItems(tag) {
-            const gridContainer = document.getElementById("grid-container");
-            const gridItems = originalItems.slice();
+        function renderGrid(items) {
+            const grid = document.getElementById('grid-container');
+            const shown = new Set(items);
+            originalItems.forEach(el => { el.hidden = !shown.has(el); });
+            items.forEach((el, i) => {
+                el.style.setProperty('--i', i);
+                el.classList.remove('reveal');
+                void el.offsetWidth; // restart the animation
+                el.classList.add('reveal');
+                grid.appendChild(el);
+            });
+            document.getElementById('visible-count').textContent = items.length;
+        }
 
+        function filterItems(tag) {
+            document.querySelectorAll('#filter-menu button').forEach(b => {
+                b.classList.toggle('active', b.dataset.filter === tag);
+            });
             if (tag === 'all') {
-                const shuffledItems = shuffle(gridItems.slice());
-                gridContainer.innerHTML = '';
-                shuffledItems.forEach(item => gridContainer.appendChild(item));
+                renderGrid(shuffle(originalItems.slice()));
             } else {
-                const filteredItems = gridItems.filter(item => item.getAttribute('data-tag') === tag);
-                const sortedItems = filteredItems.sort((a, b) => a.getAttribute('data-year') - b.getAttribute('data-year'));
-                gridContainer.innerHTML = '';
-                sortedItems.forEach(item => gridContainer.appendChild(item));
+                const filtered = originalItems
+                    .filter(el => el.dataset.tag === tag)
+                    .sort((a, b) => a.dataset.year - b.dataset.year);
+                renderGrid(filtered);
             }
         }
 
-        function openExternal(url) {
-            window.open(url, '_blank');
-        }
+        /* ---------- Wire everything up ---------- */
+        document.addEventListener('DOMContentLoaded', function () {
+            const grid = document.getElementById('grid-container');
+            originalItems = Array.from(grid.children);
+
+            // year range in the intro, and footer year
+            const years = originalItems.map(el => parseInt(el.dataset.year, 10));
+            document.getElementById('year-range').textContent =
+                Math.min(...years) + '\u2013' + Math.max(...years);
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+            // clicks + keyboard on tiles
+            originalItems.forEach(item => {
+                item.addEventListener('click', () => openItem(item));
+                item.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openItem(item);
+                    }
+                });
+            });
+
+            // filter buttons
+            document.getElementById('filter-menu').addEventListener('click', e => {
+                const btn = e.target.closest('button');
+                if (btn) filterItems(btn.dataset.filter);
+            });
+
+            const filter = new URLSearchParams(window.location.search).get('filter');
+            const valid = ['all', 'Digital', 'Physical', 'Blockchain'];
+            filterItems(valid.includes(filter) ? filter : 'all');
+        });
+
+        // keyboard: esc closes, arrows page through galleries
+        document.addEventListener('keydown', e => {
+            const preview = document.getElementById('preview-overlay');
+            const info = document.getElementById('info-overlay');
+            const contact = document.getElementById('contact-preview');
+
+            if (e.key === 'Escape') {
+                if (info.style.display === 'flex') info.style.display = 'none';
+                else if (contact.style.display === 'flex') contact.style.display = 'none';
+                else if (preview.style.display === 'flex') closePreview();
+                return;
+            }
+            if (preview.style.display === 'flex' && currentGallery.length > 1) {
+                if (e.key === 'ArrowLeft') prevImage();
+                if (e.key === 'ArrowRight') nextImage();
+            }
+        });
     </script>
 </body>
 </html>
