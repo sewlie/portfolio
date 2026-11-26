@@ -15,6 +15,20 @@
     <style>
         /* Lightbox magnifier */
         #lightbox .close { z-index: 2; }
+
+        /* The lightbox handles its own touch gestures (press-and-hold magnifier),
+           so the browser must not scroll/pan/zoom or pop up a save menu on it */
+        #lightbox {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #lightbox img {
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+        }
+
         #zoom-lens {
             display: none;
             position: fixed;
@@ -26,6 +40,20 @@
         }
         #zoom-lens.lens-circle { border-radius: 50%; }
         #zoom-lens.lens-square { border-radius: 6px; }
+
+        /* Touch version: a small dot marks the exact point under your finger */
+        #zoom-lens.lens-touch::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            margin: -4px 0 0 -4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+        }
 
         /* Navbar layers (plants are z-index 5 to 99 depending on screen width):
            black bar = under the plants, nav words = above the plants */
@@ -665,12 +693,20 @@
         }
 
 
-        // ---------- LIGHTBOX MAGNIFIER (a lens follows the mouse, the photo stays still) ----------
+        // ---------- LIGHTBOX MAGNIFIER ----------
+        // Mouse/trackpad: a lens follows the cursor.
+        // Touch: press and hold the photo, then drag. The lens floats above your finger.
+        // In both cases the photo itself stays still.
 
         const LENS_SHAPE = "circle";   // "circle" or "square"
-        const LENS_SIZE = 450;         // lens width/height in pixels
+        const LENS_SIZE = 450;         // desktop lens width/height in pixels
         const MIN_ZOOM = 3;            // weakest magnification
         const MAX_ZOOM = 3;            // strongest magnification
+
+        const TOUCH_LENS_SIZE = 240;       // phone lens width/height in pixels
+        const TOUCH_HOLD_MS = 300;         // how long to hold before the lens appears
+        const TOUCH_MOVE_TOLERANCE = 12;   // finger drift (px) that counts as a swipe, not a hold
+        const TOUCH_LENS_GAP = 36;         // space between your finger and the lens
 
         const lens = document.createElement("div");
         lens.id = "zoom-lens";
@@ -678,21 +714,67 @@
         lens.style.width = lens.style.height = LENS_SIZE + "px";
         lightbox.appendChild(lens);
 
+        let holdTimer = null;
+        let touchId = null;
+        let touchStart = null;
+        let touchActive = false;
+        let suppressClickUntil = 0;
+
+        function cancelHold() {
+
+            clearTimeout(holdTimer);
+            holdTimer = null;
+
+        }
+
         function exitZoom() {
 
+            cancelHold();
+            touchActive = false;
+            touchId = null;
+
             lens.style.display = "none";
+            lens.classList.remove("lens-touch");
             lightbox.style.cursor = "";
 
         }
 
+        // Only for photos that have fully loaded (not videos)
+        function photoReady() {
+
+            return lightboxImg.style.display !== "none" &&
+                   lightboxImg.complete &&
+                   lightboxImg.naturalWidth > 0;
+
+        }
+
+        // Draw the lens showing the photo point (px, py), centered on screen at (lensX, lensY)
+        function drawLens(px, py, size, lensX, lensY) {
+
+            const r = lightboxImg.getBoundingClientRect();
+
+            // Magnify toward the photo's real pixel size
+            const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, lightboxImg.naturalWidth / r.width));
+
+            const x = px - r.left;
+            const y = py - r.top;
+
+            lens.style.width = lens.style.height = size + "px";
+            lens.style.backgroundImage = `url("${lightboxImg.currentSrc || lightboxImg.src}")`;
+            lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
+            lens.style.backgroundPosition = `${-(x * zoom - size / 2)}px ${-(y * zoom - size / 2)}px`;
+
+            lens.style.left = (lensX - size / 2) + "px";
+            lens.style.top = (lensY - size / 2) + "px";
+            lens.style.display = "block";
+
+        }
+
+        // ----- mouse -----
+
         function zoomAt(e) {
 
-            // Magnifier is for mouse/trackpad; touch screens keep the normal view
-            if (e.pointerType === "touch") return;
-
-            // Only for photos that have fully loaded (not videos)
-            if (lightboxImg.style.display === "none") return exitZoom();
-            if (!lightboxImg.complete || !lightboxImg.naturalWidth) return exitZoom();
+            if (!photoReady()) return exitZoom();
 
             const r = lightboxImg.getBoundingClientRect();
 
@@ -702,33 +784,143 @@
 
             if (!inside) return exitZoom();
 
-            // Magnify toward the photo's real pixel size
-            const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, lightboxImg.naturalWidth / r.width));
-
-            const x = e.clientX - r.left;
-            const y = e.clientY - r.top;
-
-            lens.style.backgroundImage = `url("${lightboxImg.currentSrc || lightboxImg.src}")`;
-            lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
-            lens.style.backgroundPosition = `${-(x * zoom - LENS_SIZE / 2)}px ${-(y * zoom - LENS_SIZE / 2)}px`;
-
-            lens.style.left = (e.clientX - LENS_SIZE / 2) + "px";
-            lens.style.top = (e.clientY - LENS_SIZE / 2) + "px";
-            lens.style.display = "block";
+            drawLens(e.clientX, e.clientY, LENS_SIZE, e.clientX, e.clientY);
 
             lightbox.style.cursor = "none";
 
         }
 
-        lightbox.addEventListener("pointermove", zoomAt);
-        lightbox.addEventListener("pointerleave", exitZoom);
-        window.addEventListener("resize", exitZoom);
+        // ----- touch -----
+
+        function touchLensAt(cx, cy) {
+
+            const r = lightboxImg.getBoundingClientRect();
+
+            // Keep the magnified point on the photo, even if the finger drifts off its edge
+            const px = Math.min(r.right, Math.max(r.left, cx));
+            const py = Math.min(r.bottom, Math.max(r.top, cy));
+
+            const half = TOUCH_LENS_SIZE / 2;
+
+            // Float above the finger; flip below it if there's no room at the top of the screen
+            let lensY = cy - half - TOUCH_LENS_GAP;
+            if (lensY - half < 8) lensY = cy + half + TOUCH_LENS_GAP;
+
+            const lensX = Math.min(window.innerWidth - half - 8, Math.max(half + 8, cx));
+
+            drawLens(px, py, TOUCH_LENS_SIZE, lensX, lensY);
+
+        }
+
+        function activateTouchLens(pointerId, cx, cy) {
+
+            holdTimer = null;
+
+            if (!photoReady()) return;
+
+            touchActive = true;
+            lens.classList.add("lens-touch");
+
+            try { lightbox.setPointerCapture(pointerId); } catch (err) {}
+
+            if (navigator.vibrate) navigator.vibrate(10);
+
+            touchLensAt(cx, cy);
+
+        }
+
+        lightbox.addEventListener("pointerdown", e => {
+
+            if (e.pointerType !== "touch") return;
+
+            // A second finger (pinch, etc.) cancels a pending hold and is otherwise ignored
+            if (touchId !== null && e.pointerId !== touchId) {
+                if (!touchActive) exitZoom();
+                return;
+            }
+
+            // Taps on the close button behave normally
+            if (e.target.closest && e.target.closest(".close")) return;
+
+            if (!photoReady()) return;
+
+            touchId = e.pointerId;
+            touchStart = { x: e.clientX, y: e.clientY };
+
+            cancelHold();
+            holdTimer = setTimeout(
+                () => activateTouchLens(e.pointerId, touchStart.x, touchStart.y),
+                TOUCH_HOLD_MS
+            );
+
+        });
+
+        lightbox.addEventListener("pointermove", e => {
+
+            if (e.pointerType !== "touch") return zoomAt(e);
+
+            if (e.pointerId !== touchId) return;
+
+            if (touchActive) {
+                touchLensAt(e.clientX, e.clientY);
+                return;
+            }
+
+            // Finger moved before the hold finished: it's a swipe, not a hold
+            if (holdTimer && touchStart) {
+                const dx = e.clientX - touchStart.x;
+                const dy = e.clientY - touchStart.y;
+
+                if (Math.hypot(dx, dy) > TOUCH_MOVE_TOLERANCE) {
+                    cancelHold();
+                    touchId = null;
+                }
+            }
+
+        });
+
+        function endTouch(e) {
+
+            if (e.pointerType !== "touch" || e.pointerId !== touchId) return;
+
+            // Letting go after using the lens must not count as a tap (which would close the lightbox)
+            if (touchActive) {
+                suppressClickUntil = Date.now() + 400;
+            }
+
+            exitZoom();
+
+        }
+
+        lightbox.addEventListener("pointerup", endTouch);
+        lightbox.addEventListener("pointercancel", endTouch);
+
+        lightbox.addEventListener("pointerleave", e => {
+
+            if (e.pointerType !== "touch") exitZoom();
+
+        });
+
+        // Stop the phone's long-press "save image" menu from appearing over the photo
+        lightbox.addEventListener("contextmenu", e => {
+
+            if (lightboxImg.style.display !== "none") e.preventDefault();
+
+        });
+
+        window.addEventListener("resize", () => {
+
+            if (!touchActive) exitZoom();
+
+        });
 
 
         closeBtn.addEventListener("click", closeLightbox);
 
 
         lightbox.addEventListener("click", e => {
+
+            if (Date.now() < suppressClickUntil) return;
 
             if (e.target === lightbox) {
                 closeLightbox();
