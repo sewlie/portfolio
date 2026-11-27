@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>sewlie</title>
 
     <link rel="stylesheet" href="/stylesheets/style.css">
@@ -41,18 +42,140 @@
         #zoom-lens.lens-circle { border-radius: 50%; }
         #zoom-lens.lens-square { border-radius: 6px; }
 
-        /* Touch version: a small dot marks the exact point under your finger */
-        #zoom-lens.lens-touch::after {
-            content: "";
+        /* Dark backdrop that always covers the whole screen on phones.
+           The old 100vh height was taller than the visible area while the browser bars
+           are showing, so it is sized by its edges instead, and the shadow paints
+           the dark colour well past the edges as a safety margin. */
+        #lightbox {
+            inset: 0;
+            width: auto;
+            height: auto;
+            box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.92);
+        }
+
+        /* Small how-to hint at the bottom of the lightbox */
+        #lightbox-hint {
             position: absolute;
-            top: 50%;
             left: 50%;
-            width: 8px;
-            height: 8px;
-            margin: -4px 0 0 -4px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            max-width: calc(100% - 40px);
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.6);
+            color: rgba(255, 255, 255, 0.8);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 2;
+        }
+        #lightbox-hint.show { opacity: 1; }
+        #lightbox-hint .hint-touch { display: none; }
+
+        @media (hover: none) and (pointer: coarse) {
+            #lightbox-hint .hint-desktop { display: none; }
+            #lightbox-hint .hint-touch { display: inline; }
+            #lightbox-hint { font-size: 10px; letter-spacing: 1.5px; }
+        }
+
+        /* ---------- Desktop-only polish for the photo preview ---------- */
+
+        #lightbox-bar,
+        .lb-nav { display: none; }
+
+        @keyframes lb-fade {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @media (hover: hover) and (pointer: fine) and (min-width: 801px) {
+
+            /* soft frosted backdrop, a little room around the photo for the arrows + caption */
+            #lightbox {
+                padding: 40px 110px 76px;
+                background: rgba(0, 0, 0, 0.88);
+                -webkit-backdrop-filter: blur(14px);
+                backdrop-filter: blur(14px);
+                animation: lb-fade 0.25s ease;
+            }
+
+            /* photo fades in once the full-size version has loaded */
+            #lightbox img {
+                opacity: 0;
+                transition: opacity 0.35s ease;
+                box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+            }
+            #lightbox img.loaded { opacity: 1; }
+
+            /* caption + position counter */
+            #lightbox-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                position: absolute;
+                left: 32px;
+                right: 32px;
+                bottom: 24px;
+                font-size: 12px;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.75);
+                pointer-events: none;
+                z-index: 1;
+            }
+            #lightbox-count {
+                color: rgba(255, 255, 255, 0.45);
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* previous / next */
+            .lb-nav {
+                display: grid;
+                place-items: center;
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 52px;
+                height: 52px;
+                padding: 0;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.35);
+                color: #ffffff;
+                cursor: pointer;
+                z-index: 2;
+                transition: background 0.2s ease, border-color 0.2s ease;
+            }
+            .lb-nav:hover {
+                background: rgba(255, 255, 255, 0.14);
+                border-color: rgba(255, 255, 255, 0.7);
+            }
+            .lb-prev { left: 28px; }
+            .lb-next { right: 28px; }
+
+            /* close button as a round outline */
+            #lightbox .close {
+                display: grid;
+                place-items: center;
+                width: 46px;
+                height: 46px;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                font-size: 28px;
+                line-height: 1;
+                transition: background 0.2s ease, border-color 0.2s ease;
+            }
+            #lightbox .close:hover {
+                opacity: 1;
+                background: rgba(255, 255, 255, 0.14);
+                border-color: rgba(255, 255, 255, 0.7);
+            }
         }
 
         /* Navbar layers (plants are z-index 5 to 99 depending on screen width):
@@ -563,6 +686,20 @@
     <div id="lightbox">
         <span class="close">&times;</span>
         <img src="" alt="">
+        <button class="lb-nav lb-prev" aria-label="Previous">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="lb-nav lb-next" aria-label="Next">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div id="lightbox-bar" aria-hidden="true">
+            <span id="lightbox-caption"></span>
+            <span id="lightbox-count"></span>
+        </div>
+        <div id="lightbox-hint" aria-hidden="true">
+            <span class="hint-desktop">Move your cursor over the photo to magnify</span>
+            <span class="hint-touch">Press and hold the photo to magnify</span>
+        </div>
     </div>
 
 
@@ -596,6 +733,131 @@
         const lightbox = document.getElementById("lightbox");
         const lightboxImg = lightbox.querySelector("img");
         const closeBtn = lightbox.querySelector(".close");
+        const lightboxCaption = document.getElementById("lightbox-caption");
+        const lightboxCount = document.getElementById("lightbox-count");
+
+        let currentIndex = -1;
+
+        // Photo fades in once it has loaded (the fade itself is desktop-only, see CSS)
+        lightboxImg.addEventListener("load", () => lightboxImg.classList.add("loaded"));
+        lightboxImg.addEventListener("error", () => lightboxImg.classList.add("loaded"));
+
+        lightbox.querySelector(".lb-prev").addEventListener("click", e => {
+            e.stopPropagation();
+            openMedia(currentIndex - 1);
+        });
+
+        lightbox.querySelector(".lb-next").addEventListener("click", e => {
+            e.stopPropagation();
+            openMedia(currentIndex + 1);
+        });
+
+
+        // ---------- HOW-TO HINT (shown until the visitor has used the magnifier once) ----------
+
+        const hint = document.getElementById("lightbox-hint");
+        let hintTimer = null;
+        let lensUsedFlag = false;
+
+        try { lensUsedFlag = localStorage.getItem("lensUsed") === "1"; } catch (err) {}
+
+        function hideHint() {
+
+            clearTimeout(hintTimer);
+            hint.classList.remove("show");
+
+        }
+
+        function showHint() {
+
+            hideHint();
+
+            if (lensUsedFlag) return;
+
+            hint.classList.add("show");
+            hintTimer = setTimeout(hideHint, 4000);
+
+        }
+
+        function markLensUsed() {
+
+            if (lensUsedFlag) return;
+
+            lensUsedFlag = true;
+            hideHint();
+
+            try { localStorage.setItem("lensUsed", "1"); } catch (err) {}
+
+        }
+
+
+        // Opens (or switches to) the photo/video at this position in the grid
+        function openMedia(index) {
+
+            const total = images.length;
+
+            if (!total) return;
+
+            const wasOpen = lightbox.style.display === "flex";
+
+            currentIndex = (index + total) % total;
+
+            const media = images[currentIndex];
+
+            exitZoom();
+
+            const existingVideo = lightbox.querySelector("video");
+
+            if (existingVideo) {
+                existingVideo.pause();
+                existingVideo.remove();
+            }
+
+            if (media.tagName === "VIDEO") {
+
+                const videoSrc =
+                    media.querySelector("source")?.src || media.src;
+
+                const video = document.createElement("video");
+
+                video.src = videoSrc;
+                video.controls = true;
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.style.maxWidth = "90%";
+                video.style.maxHeight = "90%";
+
+                lightboxImg.style.display = "none";
+
+                hideHint();
+                lightbox.appendChild(video);
+                lightbox.style.display = "flex";
+
+                video.play().catch(() => {});
+
+            } else {
+
+                lightboxImg.style.display = "block";
+                lightboxImg.classList.remove("loaded");
+
+                // Use the large version in the lightbox, fall back to the grid image
+                lightboxImg.src = media.dataset.full || media.src;
+                lightboxImg.alt = media.alt;
+
+                lightbox.style.display = "flex";
+
+                if (!wasOpen) showHint();
+
+            }
+
+            lightboxCaption.textContent =
+                media.tagName === "VIDEO" ? "Video" : (media.alt || "");
+
+            lightboxCount.textContent = (currentIndex + 1) + " / " + total;
+
+        }
 
 
         function setupOverlays() {
@@ -605,61 +867,7 @@
 
             overlays.forEach((overlay, index) => {
 
-                overlay.addEventListener("click", () => {
-
-                    const media = images[index];
-
-                    if (media.tagName === "VIDEO") {
-
-                        const videoSrc =
-                            media.querySelector("source")?.src || media.src;
-
-                        const video = document.createElement("video");
-
-                        video.src = videoSrc;
-                        video.controls = true;
-                        video.autoplay = true;
-                        video.muted = true;
-                        video.loop = true;
-                        video.playsInline = true;
-                        video.style.maxWidth = "90%";
-                        video.style.maxHeight = "90%";
-
-                        lightboxImg.style.display = "none";
-
-                        const existingVideo = lightbox.querySelector("video");
-
-                        if (existingVideo) {
-                            existingVideo.pause();
-                            existingVideo.remove();
-                        }
-
-                        lightbox.appendChild(video);
-                        lightbox.style.display = "flex";
-
-                        video.play().catch(() => {});
-
-                    } else {
-
-                        const existingVideo = lightbox.querySelector("video");
-
-                        if (existingVideo) {
-                            existingVideo.pause();
-                            existingVideo.remove();
-                        }
-
-                        lightboxImg.style.display = "block";
-
-                        // Use the large version in the lightbox, fall back to the grid image
-                        exitZoom();
-                        lightboxImg.src = media.dataset.full || media.src;
-                        lightboxImg.alt = media.alt;
-
-                        lightbox.style.display = "flex";
-
-                    }
-
-                });
+                overlay.addEventListener("click", () => openMedia(index));
 
 
                 overlay.addEventListener("contextmenu", e => {
@@ -686,7 +894,9 @@
                 video.remove();
             }
 
+            hideHint();
             exitZoom();
+            lightboxImg.classList.remove("loaded");
             lightboxImg.src = "";
             lightboxImg.style.display = "block";
 
@@ -734,7 +944,6 @@
             touchId = null;
 
             lens.style.display = "none";
-            lens.classList.remove("lens-touch");
             lightbox.style.cursor = "";
 
         }
@@ -785,6 +994,7 @@
             if (!inside) return exitZoom();
 
             drawLens(e.clientX, e.clientY, LENS_SIZE, e.clientX, e.clientY);
+            markLensUsed();
 
             lightbox.style.cursor = "none";
 
@@ -819,7 +1029,7 @@
             if (!photoReady()) return;
 
             touchActive = true;
-            lens.classList.add("lens-touch");
+            markLensUsed();
 
             try { lightbox.setPointerCapture(pointerId); } catch (err) {}
 
@@ -933,6 +1143,14 @@
 
             if (e.key === "Escape") {
                 closeLightbox();
+            }
+
+            // Arrow keys flip through the photos while the lightbox is open
+            if (lightbox.style.display === "flex") {
+
+                if (e.key === "ArrowRight") openMedia(currentIndex + 1);
+                if (e.key === "ArrowLeft") openMedia(currentIndex - 1);
+
             }
 
         });
